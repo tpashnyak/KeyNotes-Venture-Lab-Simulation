@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KeyNotes Venture Lab</title>
+<meta name="claude:search" content="KeyNotes Venture Lab is a step-by-step business simulation about testing a venture idea. Students map assumptions, pick neutral interview questions, code fictional test results, write a bounded claim, revise, and earn a badge.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#14213d;--paper:#fbf9f4;--card:#fff;--gold:#f2b134;--blue:#1d4e89;--ok:#146c43;--no:#9b2c2c;--line:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.55 system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:1rem}
+header h1{margin:0;font-size:1.6rem}
+.keys{height:14px;background:repeating-linear-gradient(90deg,#fff 0 22px,#222 22px 24px);border-bottom:4px solid var(--gold)}
+main,header div.w{max-width:760px;margin:auto}
+main{padding:1rem}
+section{background:var(--card);border:1px solid #cbd0d8;border-radius:12px;padding:1.2rem;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{margin-top:0}
+button{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:2px solid var(--blue);border-radius:8px;padding:.55rem 1rem;cursor:pointer;margin:.3rem .3rem .3rem 0}
+button.alt{background:#fff;color:var(--blue)}
+:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:.8rem 0}
+legend{font-weight:700}
+label.opt{display:block;padding:.35rem .2rem;cursor:pointer}
+textarea{width:100%;min-height:4.5rem;font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:8px}
+select{font:inherit;padding:.25rem}
+.fb{border-left:6px solid var(--line);background:#f1f3f6;padding:.6rem .8rem;margin:.6rem 0;border-radius:6px}
+.fb.ok{border-color:var(--ok);background:#e9f6ef}.fb.no{border-color:var(--no);background:#fbeeee}
+.fb:empty{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.q{border:2px dashed var(--line);border-radius:8px;padding:.5rem;min-height:4.5rem}
+.q.hot{border:2px solid var(--no);background:#fff6e0}
+.bubble{background:#eef4fc;border:2px solid var(--blue);border-radius:16px;padding:1rem;animation:in .35s ease}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:.35rem .5rem;text-align:left}
+th{background:#e8ebf1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+header .w{position:relative}
+.hud{display:flex;gap:5px;margin-top:.5rem}
+.hud i{flex:1;height:30px;background:#fff;border-radius:0 0 5px 5px;border-bottom:5px solid #aab;transition:.3s}
+.hud i.lit{background:var(--gold);border-color:#b7791f;transform:translateY(3px)}
+.scene{width:100%;height:auto;border-radius:10px;margin-bottom:.6rem}
+.bob{animation:bob 2.4s ease-in-out infinite}.bob2{animation:bob 2.4s .8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.tray,.q{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.q strong{width:100%}
+.chip{border-radius:20px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.5)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.meter{height:18px;background:#dde1e8;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.meter b{display:block;height:100%;background:var(--ok);width:0;transition:width .5s}
+.who{display:flex;gap:.8rem;align-items:center}.who svg{flex:none}
+.talking .mouth{animation:talk .25s 8 alternate}
+@keyframes talk{to{transform:scaleY(3)}}
+.mouth{transform-origin:40px 52px}
+.tally{display:flex;gap:4px;margin:.6rem 0}
+.tally span{flex:1;text-align:center;border:2px solid var(--line);border-radius:6px;padding:.4rem 0;font-weight:700;background:#fff}
+.tally span.y{background:var(--gold);animation:pop .4s}
+.tally span:nth-child(4){border-right:6px solid var(--no)}
+.tick{display:inline-block;margin-right:.8rem}
+.news{background:var(--no);color:#fff;font-weight:800;padding:.5rem .8rem;border-radius:8px 8px 0 0;animation:slide .6s}
+@keyframes slide{from{transform:translateX(-100%)}}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.badge{animation:spin 1s}
+@keyframes spin{from{transform:rotateY(540deg) scale(.2)}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>KeyNotes Venture Lab</h1><p id="prog" style="margin:.3rem 0 0"></p><div class="hud" id="hud" aria-hidden="true"></div></div></header>
+<div class="keys" aria-hidden="true"></div>
+<main>
+<button class="alt" id="read">Read this step aloud</button>
+<button class="alt" id="stop">Stop reading</button><button class="alt" id="auto" aria-pressed="false">Auto-read</button><button class="alt" id="snd" aria-pressed="false">Sound effects</button>
+<section id="stage" aria-labelledby="h"></section>
+<p><small>All people and data here are fictional. Nothing you type is saved or sent.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={step:0,map:{},codes:[],cards:0,notes:{},miss:{},guess:null,sound:false,auto:false};
+let AC;
+function tone(f,t=0,d=.25){if(!S.sound)return;try{AC??=new AudioContext();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const NOTES=[262,294,330,349,392,440,494,523,587];
+function say(text){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en"));u.voice=v.find(v=>/natural|neural|enhanced|premium/i.test(v.name))||v[0]||null;u.rate=.95;speechSynthesis.speak(u)}
+function face(i){const skin=["#f1c9a5","#c68642","#8d5524","#e0ac69","#ffdbac"][i%5],top=["#1d4e89","#146c43","#9b2c2c","#6b3fa0","#b7791f"][(i+2)%5];return `<svg width="80" height="90" viewBox="0 0 80 90" aria-hidden="true"><path d="M8 90Q10 62 40 62T72 90Z" fill="${top}"/><circle cx="40" cy="38" r="26" fill="${skin}"/><path d="M14 34Q18 8 42 11T66 34Q50 18 14 34Z" fill="#2b2118"/><circle cx="31" cy="38" r="3"/><circle cx="49" cy="38" r="3"/><ellipse class="mouth" cx="40" cy="52" rx="8" ry="2" fill="#7a1f1f"/></svg>`}
+const SCENE=`<svg class="scene" viewBox="0 0 700 170" role="img" aria-label="A school hallway with three music practice rooms and floating notes"><rect width="700" height="170" fill="#1d4e89"/><rect y="140" width="700" height="30" fill="#8a6a45"/>${[40,270,500].map((x,i)=>`<g transform="translate(${x} 30)"><rect width="150" height="112" fill="#e9dfc8"/><rect x="18" y="16" width="70" height="45" fill="#cfe6ff"/><rect x="105" y="30" width="32" height="82" fill="#7a4f2a"/><rect x="18" y="78" width="70" height="34" fill="#14213d"/><rect x="22" y="80" width="62" height="10" fill="#fff"/><text x="53" y="12" text-anchor="middle" font-size="12" font-weight="700">ROOM ${i+1}</text></g>`).join("")}<g fill="#f2b134" font-size="34"><text class="bob" x="200" y="60">\u266a</text><text class="bob2" x="435" y="90">\u266b</text><text class="bob" x="660" y="55">\u266a</text></g></svg>`;
+function party(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<90;i++){const c=document.createElement("i");c.className="confetti";c.setAttribute("aria-hidden","true");c.style.cssText=`left:${Math.random()*100}vw;background:${["#f2b134","#1d4e89","#146c43","#9b2c2c"][i%4]};animation-delay:${Math.random()}s`;document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+const A=[["A1","Students who practise have trouble finding a place."],["A2","Students will give up two lunches a week to practise at $4 an hour."],["A3","A parent payer will approve $8 a week."],["A4","The school will let a student service book the rooms."],["A5","Students prefer booking a room to the band room sign-up sheet."]];
+const P=[["Would a booked room not make practising much easier?","Tell me about the last time you practised. Where and when was it?",1],["What, if anything, affected your practising that week?","Is home too noisy for you to practise?",0],["You would use a quiet room, right?","Walk me through how you chose where to practise.",1],["What did you do at lunch on your last three school days?","Do you not waste lunch anyway?",0],["$8 is a great deal, do you agree?","What would you want to know before deciding on a weekly room booking?",1]];
+const R=[["S1","Home","None",0,"Home works for me. I will pass on both lunches."],["S2","Band room","Sheet full twice in two weeks",2,"The sheet was full twice. Put me down for Monday and Thursday."],["S3","Home","Noise complaint",2,"A neighbor complained. I will take Tuesday and Friday."],["S4","Band room","None",0,"I eat with friends then, so no lunches."],["S5","Home","None",0,"Home is fine. None for me."],["S6","Band room","Sheet full once",1,"The sheet was full once. Wednesday only."],["S7","Home","No quiet space",2,"I cannot focus at home. Monday and Wednesday."],["S8","Home","None",0,"What a great idea! I love it. But I want my lunch, so no days."],["S9","Band room","None",0,"My club meets at lunch. I cannot pick any."],["S10","Home","None",0,"I practise after dinner. No lunches."]];
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fb=(id,ok,msg)=>{const e=$(id);e.className="fb "+(ok?"ok":"no");e.textContent=(ok?"Yes. ":"Not yet. ")+msg;void e.offsetWidth;if(ok){tone(523);tone(784,.12)}else{e.classList.add("shake");tone(165,0,.3);S.miss[S.step]=true}};
+const nextBtn=()=>`<button id="next" hidden>Continue</button>`;
+const radios=(name,list)=>list.map((t,i)=>`<label class="opt"><input type="radio" name="${name}" value="${i}"> ${t}</label>`).join("");
+const picked=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?+e.value:null};
+const written=(id,fbid)=>{const v=$(id).value.trim();if(v.length<15){fb(fbid,false,"Write at least one full sentence first.");return false}S.notes[id]=v;return true};
+const WHY=["Home works.","I need a sure spot.","I can play loudly there.","I eat with friends then.","Home is fine.","One lunch is enough.","I cannot focus at home.","Great idea, but I want my lunch.","My club meets at lunch.","I practise after dinner."];
+const PAY=[["P1","Who supervises?"],["P2","What about cancellations?"],["P3","Can students eat in the room?"],["P4","Why is home practice not enough?"]];
+function table(){const row=c=>`<tr><th scope="row">${c[0]}</th>${c.slice(1).map(x=>`<td>${x}</td>`).join("")}</tr>`;return `<div class="scroll" tabindex="0" role="region" aria-label="Result table"><table><caption>Result table</caption><tr>${["Code","Role","Practises at","Recent problem","Lunches chosen","Reason"].map(h=>`<th scope="col">${h}</th>`).join("")}</tr>${S.codes.map((n,i)=>row([R[i][0],"User",R[i][1],R[i][2],n,WHY[i]])).join("")}${PAY.slice(0,S.cards).map(p=>row([p[0],"Payer","","","",p[1]])).join("")}</table></div>`}
+const steps=[
+{t:"Meet KeyNotes",h:()=>`${SCENE}<p>KeyNotes is a student-run service that books school music practice rooms for classmates.</p><ul><li>Price: $4 an hour, two hours a week ($8 per student)</li><li>User: a student. Payer: a parent.</li><li>Barrier: rooms are free only during lunch.</li><li>Today most students practise at home or use the band room sign-up sheet.</li></ul><p><strong>Your job:</strong> test one risky assumption, then say only what the evidence supports.</p><button id="next">Start</button>`,w:()=>{}},
+{t:"Map the assumptions",h:()=>`<p>Select a card, then select the box where it belongs. Dragging works too. Select a placed card to move it again.</p><div id="board"></div><fieldset><legend>Which assumption should be tested first?</legend>${radios("risk",A.map(x=>x[0]))}</fieldset><label for="why">Explain your choice in one sentence.</label><textarea id="why"></textarea><button id="chk">Check</button><div id="f" class="fb" role="status"></div>${nextBtn()}`,
+w:()=>{let held=null;const Q=[["HL","High dependence, little evidence"],["HS","High dependence, strong evidence"],["LL","Low dependence, little evidence"],["LS","Low dependence, strong evidence"]];
+const chip=i=>`<button class="chip" draggable="true" data-c="${i}" aria-pressed="${held===i}" aria-label="${A[i][0]}: ${A[i][1]}">${A[i][0]}</button>`;
+const put=k=>{if(held===null)return;const i=held;S.map[i]=k;held=null;tone(NOTES[i]);draw();document.querySelector(`[data-c="${i}"]`).focus()};
+const draw=()=>{$("board").innerHTML=`<ul>${A.map(x=>`<li><strong>${x[0]}</strong> ${x[1]}</li>`).join("")}</ul><div class="tray" aria-label="Unplaced cards">${A.map((x,i)=>S.map[i]?"":chip(i)).join("")}</div><div class="grid">${Q.map((q,n)=>`<div class="q ${n?"":"hot"}" data-q="${q[0]}"><strong>${q[1]}</strong>${A.map((x,i)=>S.map[i]===q[0]?chip(i):"").join("")}<button class="alt" data-put="${q[0]}" aria-label="Place selected card in ${q[1]}">Place here</button></div>`).join("")}</div>`;
+document.querySelectorAll("[data-c]").forEach(c=>{const i=+c.dataset.c;c.onclick=()=>{held=held===i?null:i;draw();document.querySelector(`[data-c="${i}"]`).focus()};c.ondragstart=e=>{held=i;e.dataTransfer.setData("text",i)}});
+document.querySelectorAll("[data-put]").forEach(p=>p.onclick=()=>put(p.dataset.put));
+document.querySelectorAll("[data-q]").forEach(q=>{q.ondragover=e=>e.preventDefault();q.ondrop=e=>{e.preventDefault();put(q.dataset.q)}})};draw();
+$("chk").onclick=()=>{if(A.some((x,i)=>!S.map[i]))return fb("f",false,"Place all five cards.");const r=picked("risk");if(r===null)return fb("f",false,"Pick one assumption.");if(!written("why","f"))return;if(r!==1)return fb("f",false,"Which belief has almost no evidence and would sink the plan if false, given that rooms are free only at lunch?");if(S.map[1]!=="HL")return fb("f",false,"Check where you placed A2 on the grid.");fb("f",true,"A2 carries the plan, and nobody has yet committed a lunch.");$("next").hidden=false}}},
+{t:"Choose neutral prompts",h:()=>`<p>Pick the question in each pair that does not steer the answer.</p><p id="ml">Signal clarity: 0 of 5 clear prompts</p><div class="meter" aria-hidden="true"><b id="mt"></b></div>${P.map((p,i)=>`<fieldset><legend>Prompt ${i+1}${i===4?" (payer role card)":" (user)"}</legend>${radios("p"+i,[p[0],p[1]])}</fieldset>`).join("")}<div id="f" class="fb" role="status"></div>${nextBtn()}`,
+w:()=>{$("next").insertAdjacentHTML("beforebegin",`<button id="chk" hidden></button>`);document.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{const i=+r.name.slice(1),ok=+r.value===P[i][2],n=P.filter((p,j)=>picked("p"+j)===p[2]).length;$("mt").style.width=n*20+"%";$("ml").textContent=`Signal clarity: ${n} of 5 clear prompts`;fb("f",ok,ok?`Prompt ${i+1} invites a real story.`:`Prompt ${i+1} nudges the answer. Try the other one.`);$("next").hidden=n<5});$("chk").onclick=()=>{const bad=P.map((p,i)=>picked("p"+i)===p[2]?null:i+1).filter(x=>x);if(bad.length)return fb("f",false,"Look again at prompt "+bad.join(", ")+". A neutral prompt asks what happened or what someone needs to know.");fb("f",true,"These ask about past actions and open needs, without suggesting an answer.");$("next").hidden=false}}},
+{t:"Set the bar before the results",h:()=>`<p><strong>The test:</strong> ask 10 classmates who play or sing which of next week's lunches, if any, they would commit to at $4 an hour. Say clearly that nothing is booked or charged.</p><p><strong>Bar:</strong> at least 4 of 10 choose two lunches.</p><label for="bar">Why must the bar be written before the results?</label><textarea id="bar"></textarea><button id="chk">Lock the bar</button><div id="f" class="fb" role="status"></div>${nextBtn()}`,
+w:()=>{$("chk").onclick=()=>{if(!written("bar","f"))return;$("bar").readOnly=true;S.date=new Date().toLocaleDateString("en-US",{dateStyle:"long"});fb("f",true,`Locked at 4 of 10 on ${S.date}. Compare your reason: setting it first stops the results from choosing the standard.`);$("next").hidden=false}}},
+{t:"Run the test",h:()=>`<div id="pre"><label for="g">Prediction, just for you: how many of 10 will commit to two lunches? <output id="go">5</output></label><br><input type="range" id="g" min="0" max="10" value="5" style="width:100%"><button id="open">Open the sign-up table</button></div><div id="talk"></div><div id="f" class="fb" role="status"></div><div id="tally" class="tally" role="img"></div><div id="pay"></div><div id="tbl"></div>${nextBtn()}`,
+w:()=>{const D=["Monday","Tuesday","Wednesday","Thursday","Friday"],W={S2:[0,3],S3:[1,4],S6:[2],S7:[0,2]};
+const tally=()=>{const y=S.codes.filter(c=>c===2).length;$("tally").innerHTML=Array.from({length:10},(x,i)=>`<span class="${i<y?"y":""}">${i+1}</span>`).join("");$("tally").setAttribute("aria-label",`${y} two-lunch commitments so far. The bar is 4.`);$("tbl").innerHTML=S.codes.length?table():""};
+const show=()=>{const i=S.codes.length;tally();if(i<10){$("talk").innerHTML=`<div class="bubble talking"><div class="who">${face(i)}<div><strong>${R[i][0]}</strong> (${i+1} of 10)<p>"${R[i][4]}"</p></div></div><p>Stamp each lunch this student commits to, then log it.</p>${D.map((d,n)=>`<button class="alt" data-d="${n}" aria-pressed="false">${d}</button>`).join("")}<br><button id="log">Log response</button></div>`;if(S.auto)say(R[i][4]);
+$("talk").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);tone(NOTES[+b.dataset.d])});
+$("log").onclick=()=>{const got=[...$("talk").querySelectorAll("[aria-pressed=true]")].map(b=>+b.dataset.d),want=W[R[i][0]]||[];if(got.join()!==want.join())return fb("f",false,"Stamp only the days named. Liking the idea is not a commitment.");$("f").className="fb";$("f").textContent="";S.codes.push(want.length);if(want.length===2){tone(523);tone(659,.1);tone(784,.2)}show();const n=$("talk").querySelector("button,input");if(n)n.focus()}}
+else{$("talk").innerHTML=`<p>Your prediction was ${S.guess}. The count of two-lunch commitments is on the board below. A wrong guess is useful; a moved bar is not.</p><fieldset><legend>How many of 10 chose two lunches, and was the bar met?</legend>${radios("tot",["4 of 10, met","3 of 10, not met","4 of 10 if S6 is counted, met","5 of 10 if S8 is counted, met"])}</fieldset><button id="chk">Check</button>`;$("chk").onclick=()=>{if(picked("tot")!==1)return fb("f",false,"Only students with two lunches count. Praise and single lunches do not.");fb("f",true,"S2, S3 and S7. The bar was 4, so it was not met. Now open the four payer cards.");$("chk").hidden=true;payer()}}};
+const payer=()=>{$("tbl").innerHTML=table();if(S.cards>=4){$("pay").innerHTML=`<p>Payer cards are role-play, not real families. Their questions are in the table. They do not count toward the bar, and no payer has approved or refused.</p>`;$("next").hidden=false;return}const p=PAY[S.cards];$("pay").innerHTML=`<button id="card">Open payer card ${p[0]} (${S.cards+1} of 4)</button>`;$("card").onclick=()=>{S.cards++;tone(NOTES[S.cards+2]);$("f").className="fb";$("f").textContent=`${p[0]} asks: ${p[1]}`;if(S.auto)say(p[1]);payer();($("card")||$("next")).focus()}};
+$("g").oninput=()=>$("go").textContent=$("g").value;
+if(S.codes.length){$("pre").remove();show()}else $("open").onclick=()=>{S.guess=$("g").value;$("pre").remove();show();$("talk").querySelector("button").focus()}}},
+{t:"Write a bounded claim",h:()=>`${table()}<label for="claim">Write your claim: give the count, and name one thing the test does not show.</label><textarea id="claim"></textarea><p aria-live="polite"><span class="tick" id="c1">○ Count with sample size</span><span class="tick" id="c2">○ A limit: what is not shown</span></p><button id="chk">Compare claims</button><div id="more" hidden><fieldset><legend>Which claim stays inside the evidence?</legend>${radios("cl",["Students do not want KeyNotes, so the idea has failed.","3 of 10 sampled students committed on paper to two lunches. This does not show attendance, payment or parent approval.","Students with noisy homes will pay for KeyNotes."])}</fieldset><button id="chk2">Check</button></div><div id="f" class="fb" role="status"></div>${nextBtn()}`,
+w:()=>{$("claim").oninput=()=>{const v=$("claim").value,a=/(3|three)\s*(of|out of|\/)\s*(the\s*)?(10|ten)/i.test(v),b=/(not|n't)\s+(\w+\s+)?(show|prove|mean|tell|test)|unknown|untested/i.test(v);$("c1").textContent=(a?"✓":"○")+" Count with sample size";$("c2").textContent=(b?"✓":"○")+" A limit: what is not shown"};$("chk").onclick=()=>{if(written("claim","f")){$("f").className="fb";$("f").textContent="";$("more").hidden=false}};$("chk2").onclick=()=>{if(picked("cl")!==1)return fb("f",false,"Check for words that reach past 10 students or past what they did.");fb("f",true,"Now compare it with your own claim. Does yours give the count and a limit?");$("next").hidden=false}}},
+{t:"Revise one thing",h:()=>`<fieldset><legend>Which revision follows from the evidence?</legend>${radios("rv",["Lower the bar to 3 so the test passes.","Change price, time and customer group all at once.","Test 10 different students who report a recent problem finding a place. Keep the offer and bar.","Make a brighter poster and promote harder."])}</fieldset><label for="rev">Name the codes that support your revision and what is still untested.</label><textarea id="rev"></textarea><button id="chk">Check</button><div id="f" class="fb" role="status"></div>${nextBtn()}`,
+w:()=>{$("chk").onclick=()=>{if(picked("rv")!==2)return fb("f",false,"Change one thing, point to evidence for it and leave the bar honest.");if(!written("rev","f"))return;fb("f",true,"S2, S3 and S7 all described a recent problem. That is a lead to test, not proof.");$("next").hidden=false}}},
+{t:"A condition changes",h:()=>`<div class="news">NEWS FLASH</div><div class="bubble"><strong>New fact:</strong> the school now allows students to eat in the practice rooms.</div><label for="chg">How will you adapt? Write before choosing.</label><textarea id="chg"></textarea><fieldset><legend>Best adaptation</legend>${radios("ch",["Rerun the test with eating allowed, using the same price and bar.","Add S8 to the yes count, giving 4 of 10.","Keep the old result, since the price did not change."])}</fieldset><button id="chk">Check</button><div id="f" class="fb" role="status"></div>${nextBtn()}`,
+w:()=>{$("chk").onclick=()=>{if(!written("chg","f"))return;if(picked("ch")!==0)return fb("f",false,"The offer is now different. Has anyone responded to the new one?");fb("f",true,"Old answers describe the old offer. S9 still has a club at lunch.");$("next").hidden=false}}},
+{t:"Badge and summary",h:()=>`<div style="text-align:center"><svg class="badge" viewBox="0 0 160 160" width="160" role="img" aria-label="Badge: Evidence Tuner"><circle cx="80" cy="80" r="74" fill="#14213d" stroke="#f2b134" stroke-width="8"/><g fill="#fff"><rect x="46" y="48" width="20" height="50"/><rect x="70" y="48" width="20" height="50"/><rect x="94" y="48" width="20" height="50"/></g><g fill="#f2b134"><rect x="61" y="48" width="12" height="30"/><rect x="87" y="48" width="12" height="30"/></g><text x="80" y="122" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">EVIDENCE</text><text x="80" y="139" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">TUNER</text></svg><p><strong>Badge earned: Evidence Tuner.</strong> It marks careful evidence work, not a successful idea.</p><p id="stars"></p><button class="alt" id="enc">Play it again</button></div><label for="sum">Your summary (copy it to submit)</label><textarea id="sum" readonly style="min-height:14rem"></textarea><button id="copy">Copy summary</button><button class="alt" id="again">Start over</button><div id="f" class="fb" role="status"></div>`,
+w:()=>{const N=S.notes,clean=[1,2,3,4,5,6,7].filter(i=>!S.miss[i]).length;$("stars").textContent=`Tuned on the first try: ${clean} of 7 stations. For fun only, not a grade.`;const enc=()=>{[0,2,4,7,4,7].forEach((n,i)=>tone([262,294,330,349,392,440,494,523][n],i*.18,.4));party()};$("enc").onclick=enc;enc();$("sum").value=`KeyNotes Venture Lab\nBar: 4 of 10, written ${S.date}.\nResult: 3 of 10 chose two lunches. Not met.\nPayer: four role cards asked questions; approval untested.\nRiskiest assumption (A2): ${N.why}\nWhy set the bar first: ${N.bar}\nMy claim: ${N.claim}\nMy revision: ${N.rev}\nNew condition: ${N.chg}`;$("copy").onclick=()=>{const fail=()=>{$("sum").select();fb("f",false,"Copy was blocked. The text is selected, so press Ctrl+C or Command+C.")};try{navigator.clipboard.writeText($("sum").value).then(()=>{$("f").className="fb ok";$("f").textContent="Summary copied."},fail)}catch(e){fail()}};$("again").onclick=()=>{Object.assign(S,{step:0,map:{},codes:[],cards:0,notes:{},miss:{},guess:null,date:""});render(true)}}}
+];
+function render(focus){speechSynthesis?.cancel();const s=steps[S.step];$("prog").textContent=`Step ${S.step+1} of ${steps.length}`;$("stage").innerHTML=`<h2 id="h" tabindex="-1">${s.t}</h2>${s.h()}`;s.w();$("hud").innerHTML=steps.slice(1).map((x,i)=>`<i class="${i<S.step?"lit":""}"></i>`).join("");const n=$("next");if(n)n.onclick=()=>{tone(NOTES[S.step]);S.step++;render(true)};if(focus&&S.auto)readStep();if(focus){$("h").focus();scrollTo(0,0)}}
+function readStep(){const c=$("stage").cloneNode(true);c.querySelectorAll("button,textarea,input,output,svg,table,[hidden]").forEach(e=>e.remove());c.querySelectorAll("h2,p,li,legend,label,strong").forEach(e=>e.append(". "));say(c.textContent.replace(/\s+/g," "))}
+$("read").onclick=readStep;
+$("auto").onclick=()=>{S.auto=!S.auto;$("auto").setAttribute("aria-pressed",S.auto);S.auto?readStep():window.speechSynthesis?.cancel()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").setAttribute("aria-pressed",S.sound);tone(523);tone(659,.1)};
+$("stop").onclick=()=>window.speechSynthesis?.cancel();
+if(!window.speechSynthesis){$("read").hidden=$("stop").hidden=$("auto").hidden=true;window.speechSynthesis=null}
+render(false);
+</script>
+</body>
+</html>
